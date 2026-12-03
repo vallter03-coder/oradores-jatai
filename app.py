@@ -135,112 +135,168 @@ def tema_bloqueado(num):
 # ==========================================
 # 2. ESTILO
 # ==========================================
+def icone(nome, cls=""):
+    return f'<span class="ms {cls}">{nome}</span>'
+
 st.markdown("""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block');
     :root{
-        --bg:#0E1117; --surf:#1C1E26; --bd:#2E3340;
-        --txt:#E9ECF1; --mut:#9AA3B2; --acc:#5D9CEC;
-        --azul:#2563EB; --verde:#16A34A; --vermelho:#DC2626;
+        --bg:#0B0F17; --surf:#121925; --surf2:#172031; --bd:#222C3C; --bd2:#2C3850;
+        --txt:#E6EAF2; --mut:#8B95A7; --acc:#4F8CFF; --acc2:#7AA8FF;
+        --verde:#10B981; --vermelho:#EF4444; --ambar:#F59E0B;
     }
-    .stApp { background-color: var(--bg); color: var(--txt); }
-    .block-container { padding-top: 2rem; max-width: 1000px; }
+    .block-container { padding-top: 2.4rem; padding-bottom: 3rem; max-width: 960px; }
+    header[data-testid="stHeader"] { background: transparent; }
+    .ms {
+        font-family: 'Material Symbols Rounded'; font-weight: 400; font-style: normal;
+        font-size: 1.15em; line-height: 1; vertical-align: -0.2em; letter-spacing: normal;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'opsz' 24; user-select: none;
+    }
 
-    /* Botões normais */
-    .stButton button, .stFormSubmitButton button {
-        border-radius: 10px !important; font-weight: 600 !important;
-        min-height: 42px; transition: filter .15s, border-color .15s;
+    /* Rótulos dos campos mais legíveis */
+    [data-testid="stWidgetLabel"] p { color: #C3CAD6 !important; font-weight: 600 !important; font-size: .9rem !important; }
+    input, textarea, [data-baseweb="select"] > div { font-size: .95rem !important; }
+
+    /* Botões */
+    .stButton button, .stFormSubmitButton button, [data-testid="stPopover"] button {
+        border-radius: 10px !important; font-weight: 600 !important; min-height: 42px;
+        transition: filter .15s, border-color .15s, background-color .15s;
     }
-    .stButton button[kind="secondary"] {
-        background:#262A36 !important; border:1px solid var(--bd) !important; color:var(--txt) !important;
-    }
-    .stButton button[kind="secondary"]:hover { border-color: var(--acc) !important; }
-    /* Botões principais (salvar / confirmar) em azul */
-    .stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"],
-    .stFormSubmitButton button[kind="secondaryFormSubmit"] {
-        background: var(--azul) !important; border: none !important; color:#fff !important;
-    }
-    .stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover { filter: brightness(1.12); }
-    /* Botões de confirmar exclusão em vermelho */
-    [class*="st-key-del_"] button { background: var(--vermelho) !important; border:none !important; color:#fff !important; }
+    .stButton button[kind="primary"]:hover, .stFormSubmitButton button[kind="primaryFormSubmit"]:hover { filter: brightness(1.1); }
+    [class*="st-key-del_"] button { background: var(--vermelho) !important; border-color: var(--vermelho) !important; color:#fff !important; }
 
     /* Cartão do salão */
-    .hero-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
-    .hero-linha { color: var(--mut); font-size: .92rem; margin-bottom: 4px; }
-    .hero-hora {
-        display:inline-block; margin: 6px 0 4px; padding: 5px 12px; border-radius: 999px;
-        background: rgba(37,99,235,.15); border:1px solid rgba(93,156,236,.45);
-        color:#BFD7FF; font-weight:700; font-size:.95rem;
+    .hero {
+        background: linear-gradient(135deg, #142038 0%, #111826 60%);
+        border: 1px solid var(--bd2); border-radius: 16px; padding: 20px 22px 16px; margin-bottom: 12px;
     }
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        border-radius: 14px !important; border-color: var(--bd) !important;
-    }
+    .hero-kicker { color: var(--acc2); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-title { font-size: 1.45rem; font-weight: 800; color: #fff; margin: 2px 0 14px; letter-spacing: -.01em; }
+    .hero-info { display:flex; flex-wrap:wrap; gap: 10px 22px; }
+    .hero-item { display:flex; align-items:flex-start; gap:10px; color:#C9D1DE; font-size:.92rem; line-height:1.35; }
+    .hero-item .ms { color: var(--acc2); font-size: 1.3em; }
+    .hero-item b { color:#fff; font-weight:700; }
+
+    /* Título de seção */
+    .secao { display:flex; align-items:center; gap:10px; margin: 26px 0 10px; }
+    .secao h3 { margin:0 !important; padding:0 !important; font-size:1.25rem !important; font-weight:800 !important; }
+    .secao .ms { color: var(--acc2); font-size: 1.5rem; }
+    .contador { margin-left:auto; color: var(--mut); font-size:.82rem; }
 
     /* Cartão do orador */
     .item-box {
-        border: 1px solid var(--bd); border-left: 3px solid var(--acc); border-radius: 12px;
-        margin-bottom: 10px; background: linear-gradient(180deg,#1F222C,#191C24); overflow: hidden;
+        border: 1px solid var(--bd); border-radius: 14px; margin-bottom: 10px;
+        background: var(--surf); overflow: hidden; transition: border-color .15s;
     }
-    .item-header {
-        display:flex; align-items:center; justify-content:space-between; gap:10px;
-        padding: 10px 14px; font-weight: 700; font-size:.95rem; color: var(--acc);
+    .item-box:hover { border-color: var(--bd2); }
+    .item-header { display:flex; align-items:center; gap:12px; padding: 12px 14px 10px; }
+    .avatar {
+        width:36px; height:36px; border-radius:50%; flex: 0 0 36px;
+        display:flex; align-items:center; justify-content:center;
+        background: rgba(79,140,255,.14); color: var(--acc2); font-weight:800; font-size:.85rem;
     }
+    .nome { color:#fff; font-weight:700; font-size:.98rem; }
     .cargo-tag {
-        font-size:.68rem; font-weight:600; color: var(--mut); background:#2B3040;
-        border:1px solid var(--bd); padding:2px 9px; border-radius:999px; white-space:nowrap;
+        margin-left:auto; font-size:.7rem; font-weight:600; color: var(--mut);
+        border:1px solid var(--bd2); padding:3px 10px; border-radius:999px; white-space:nowrap;
     }
-    .item-body { padding: 0 14px 12px; display:flex; flex-wrap:wrap; gap:6px; }
+    .item-body { padding: 0 14px 14px 62px; display:flex; flex-wrap:wrap; gap:6px; }
     .tema-chip {
-        font-size:.78rem; color:#C9D2E0; background:#262A36;
-        border:1px solid var(--bd); border-radius:8px; padding:4px 9px; line-height:1.35;
+        font-size:.8rem; color:#C9D1DE; background: var(--surf2);
+        border-radius:8px; padding:4px 10px; line-height:1.4;
     }
-    .tema-chip b { color: var(--acc); }
-    .sem-tema { font-size:.78rem; color:#6B7383; font-style:italic; padding:0 14px 12px; }
+    .tema-chip b { color: var(--acc2); font-weight:700; margin-right:2px; }
+    .sem-tema { font-size:.8rem; color:#6B7383; font-style:italic; padding:0 14px 14px 62px; }
+    @media (max-width: 640px) {
+        .item-body, .sem-tema { padding-left: 14px; }
+        .hero-title { font-size: 1.25rem; }
+    }
 
     /* Admin */
-    .linha-item { padding:8px 0; font-size:.93rem; color:#D5DBE5; }
-    .ajuda { color: var(--mut); font-size:.88rem; margin: -4px 0 12px; }
+    .linha-item { padding:9px 0; font-size:.93rem; color:#D5DBE5; display:flex; align-items:center; gap:8px; }
+    .linha-item .ms { color: var(--mut); }
+    .linha-item .sub { color:#6B7383; }
+    .ajuda {
+        display:flex; gap:10px; align-items:flex-start; color: var(--mut); font-size:.88rem;
+        background: rgba(79,140,255,.06); border:1px solid rgba(79,140,255,.18);
+        border-radius:10px; padding:10px 12px; margin: 4px 0 16px;
+    }
+    .ajuda .ms { color: var(--acc2); }
     .resumo {
-        background: var(--surf); border:1px solid var(--bd); border-radius:12px;
-        padding: 12px 14px; text-align:center;
+        background: var(--surf); border:1px solid var(--bd); border-radius:14px;
+        padding: 14px 16px; display:flex; align-items:center; gap:12px;
     }
-    .resumo .n { font-size:1.35rem; font-weight:800; color:#fff; }
-    .resumo .l { font-size:.78rem; color: var(--mut); }
-    .stTabs [data-baseweb="tab-list"] { gap: 6px; flex-wrap: wrap; }
+    .resumo .ico {
+        width:38px; height:38px; border-radius:10px; flex:0 0 38px;
+        display:flex; align-items:center; justify-content:center; font-size:1.3rem;
+    }
+    .resumo .n { font-size:1.1rem; font-weight:800; color:#fff; line-height:1.2; }
+    .resumo .l { font-size:.75rem; color: var(--mut); }
+    .admin-titulo { display:flex; align-items:center; gap:10px; font-size:1.5rem; font-weight:800; color:#fff; }
+    .admin-titulo .ms { color: var(--acc2); font-size:1.6rem; }
+
+    /* No celular: linhas com botões continuam em uma linha só */
+    @media (max-width: 640px) {
+        [class*="st-key-row_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 8px !important; }
+        [class*="st-key-row_"] [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 0 0 48px !important; }
+        [class*="st-key-row_"] [data-testid="stColumn"]:first-child { flex: 1 1 auto !important; }
+        .st-key-row_top [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
+        .st-key-row_top [data-testid="stColumn"] { flex: 1 1 0 !important; }
+        .st-key-row_top [data-testid="stColumn"]:first-child { flex: 1 1 100% !important; }
+        .st-key-row_resumo [data-testid="stColumn"] { flex: 1 1 0 !important; }
+        .resumo { padding: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .resumo .ico { display: none; }
+        .resumo .n { font-size: .95rem; }
+        .admin-titulo { font-size: 1.25rem; margin-bottom: 8px; }
+    }
+
+    /* Abas em formato de pílula */
+    .stTabs [data-baseweb="tab-list"] { gap: 6px; flex-wrap: wrap; border-bottom: none; }
     .stTabs [data-baseweb="tab"] {
-        background:#1C1E26; border:1px solid var(--bd); border-radius: 10px; padding: 8px 14px;
+        background: var(--surf); border:1px solid var(--bd); border-radius: 10px;
+        padding: 8px 14px; height:auto; color: var(--mut);
     }
-    .stTabs [aria-selected="true"] { background: rgba(37,99,235,.18); border-color: var(--azul); }
+    .stTabs [data-baseweb="tab"]:hover { color: var(--txt); border-color: var(--bd2); }
+    .stTabs [aria-selected="true"] { background: rgba(79,140,255,.14); border-color: var(--acc); color: #fff !important; }
     .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none; }
+    .stTabs [data-baseweb="tab-panel"] { padding-top: 14px; }
 </style>
 """, unsafe_allow_html=True)
 
 def botoes_endereco(texto, link):
-    """Botões 'Maps' e 'Copiar' com visual próprio (azul e verde)."""
+    """Botões 'Maps' e 'Copiar' com visual próprio."""
     components.html(f"""
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
 <style>
-  body {{ margin:0; font-family:"Source Sans Pro","Source Sans 3",system-ui,sans-serif; }}
+  body {{ margin:0; font-family:Inter,system-ui,sans-serif; }}
   .row {{ display:flex; gap:10px; }}
   .b {{ flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
-        height:44px; border-radius:10px; font-weight:700; font-size:15px; color:#fff;
-        text-decoration:none; cursor:pointer; border:none; font-family:inherit;
-        transition: filter .15s, transform .1s; }}
+        height:44px; border-radius:10px; font-weight:600; font-size:14.5px; color:#fff;
+        text-decoration:none; cursor:pointer; border:1px solid transparent; font-family:inherit;
+        transition: filter .15s, transform .1s, background-color .15s; }}
   .b:hover {{ filter:brightness(1.12); }}
   .b:active {{ transform:scale(.98); }}
-  .maps {{ background:#2563EB; }}
-  .copy {{ background:#16A34A; }}
+  .maps {{ background:#4F8CFF; }}
+  .copy {{ background:rgba(16,185,129,.14); color:#6EE7B7; border-color:rgba(16,185,129,.45); }}
+  .copy.ok {{ background:#10B981; color:#fff; }}
+  .ms {{ font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; }}
 </style>
 <div class="row">
-  <a class="b maps" href="{html.escape(link)}" target="_blank" rel="noopener">📍 Abrir no Maps</a>
-  <button class="b copy" id="c">📋 Copiar endereço</button>
+  <a class="b maps" href="{html.escape(link)}" target="_blank" rel="noopener"><span class="ms">near_me</span>Abrir no Maps</a>
+  <button class="b copy" id="c"><span class="ms" id="ci">content_copy</span><span id="ct">Copiar endereço</span></button>
 </div>
 <script>
   const txt = {json.dumps(texto)};
-  const btn = document.getElementById('c');
-  const rotulo = btn.textContent;
-  function ok() {{ btn.textContent = '✅ Copiado!'; setTimeout(() => btn.textContent = rotulo, 2000); }}
+  const btn = document.getElementById('c'), ci = document.getElementById('ci'), ct = document.getElementById('ct');
+  function ok() {{
+    btn.classList.add('ok'); ci.textContent = 'check'; ct.textContent = 'Copiado!';
+    setTimeout(() => {{ btn.classList.remove('ok'); ci.textContent = 'content_copy'; ct.textContent = 'Copiar endereço'; }}, 2000);
+  }}
   function alternativo() {{
     const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select();
-    try {{ document.execCommand('copy'); ok(); }} catch (e) {{ btn.textContent = 'Não foi possível copiar'; }}
+    try {{ document.execCommand('copy'); ok(); }} catch (e) {{ ct.textContent = 'Não foi possível copiar'; }}
     a.remove();
   }}
   btn.onclick = () => {{
@@ -250,27 +306,36 @@ def botoes_endereco(texto, link):
 </script>
 """, height=48)
 
+def titulo_secao(icon, texto, contador=""):
+    extra = f'<span class="contador">{contador}</span>' if contador else ""
+    st.markdown(f'<div class="secao">{icone(icon)}<h3>{texto}</h3>{extra}</div>', unsafe_allow_html=True)
+
+def iniciais(nome):
+    partes = [p for p in str(nome).split() if p]
+    if not partes: return "?"
+    return (partes[0][0] + (partes[-1][0] if len(partes) > 1 else "")).upper()
+
 # ==========================================
 # 3. PÁGINA PÚBLICA
 # ==========================================
 def mural():
     horario = horario_atual()
-    with st.container(border=True):
-        st.markdown(
-            f'<div class="hero-title">🏛️ Salão do Reino — Parque Jataí</div>'
-            f'<div class="hero-linha">📍 {html.escape(ENDERECO_SALAO)}</div>'
-            f'<div class="hero-hora">🕒 Reunião: {html.escape(horario)}</div>',
-            unsafe_allow_html=True)
-        texto_copia = f"🏛️ *Salão Jataí*\n📍 {ENDERECO_SALAO}\n🕒 {horario}\n🗺️ {LINK_MAPS}"
-        botoes_endereco(texto_copia, LINK_MAPS)
+    st.markdown(
+        f'<div class="hero">'
+        f'<div class="hero-kicker">Salão do Reino</div>'
+        f'<div class="hero-title">Parque Jataí</div>'
+        f'<div class="hero-info">'
+        f'<div class="hero-item">{icone("schedule")}<span>Reunião<br><b>{html.escape(horario)}</b></span></div>'
+        f'<div class="hero-item">{icone("location_on")}<span>Endereço<br><b>{html.escape(ENDERECO_SALAO)}</b></span></div>'
+        f'</div></div>', unsafe_allow_html=True)
+    texto_copia = f"🏛️ *Salão Jataí*\n📍 {ENDERECO_SALAO}\n🕒 {horario}\n🗺️ {LINK_MAPS}"
+    botoes_endereco(texto_copia, LINK_MAPS)
 
     oradores = [o for o in db.get('oradores', [])
                 if str(o.get('nome', '')).strip() and str(o.get('nome')).upper() != "NONE"]
 
-    st.write("### 🗣️ Oradores")
-    busca = st.text_input("busca", placeholder="🔎 Buscar por nome ou tema...",
-                          label_visibility="collapsed").strip().lower()
-
+    busca_key = "busca"
+    busca = str(st.session_state.get(busca_key, "")).strip().lower()
     visiveis = []
     for o in oradores:
         temas = temas_do_orador(o)
@@ -278,59 +343,67 @@ def mural():
         if not busca or busca in alvo:
             visiveis.append((o, temas))
 
-    st.caption(f"{len(visiveis)} de {len(oradores)} orador(es)")
+    titulo_secao("record_voice_over", "Oradores",
+                 f"{len(visiveis)} de {len(oradores)}" if busca else f"{len(oradores)} no total")
+    st.text_input("Buscar", key=busca_key, placeholder="Buscar por nome, número ou tema…",
+                  label_visibility="collapsed", icon=":material/search:")
+
     if not visiveis:
-        st.info("Nenhum orador encontrado para essa busca.")
+        st.info("Nenhum orador encontrado para essa busca.", icon=":material/search_off:")
 
     for o, temas in visiveis:
-        nome = html.escape(str(o.get('nome', '')).upper())
+        nome_txt = str(o.get('nome', '')).strip()
+        nome = html.escape(nome_txt.title())
         cargo = html.escape(str(o.get('cargo', '')).strip())
         tag = f'<span class="cargo-tag">{cargo}</span>' if cargo else ''
         if temas:
             chips = "".join(
-                f'<span class="tema-chip"><b>{html.escape(n)}</b> · {html.escape(str(t))}</span>'
+                f'<span class="tema-chip"><b>{html.escape(n)}</b> {html.escape(str(t))}</span>'
                 for n, t in temas)
             corpo = f'<div class="item-body">{chips}</div>'
         else:
             corpo = '<div class="sem-tema">Nenhum tema cadastrado</div>'
         st.markdown(
-            f'<div class="item-box"><div class="item-header"><span>👤 {nome}</span>{tag}</div>{corpo}</div>',
+            f'<div class="item-box"><div class="item-header">'
+            f'<div class="avatar">{html.escape(iniciais(nome_txt))}</div>'
+            f'<span class="nome">{nome}</span>{tag}</div>{corpo}</div>',
             unsafe_allow_html=True)
 
 # ==========================================
 # 4. ÁREA DO ADMINISTRADOR
 # ==========================================
 def ajuda(texto):
-    st.markdown(f'<div class="ajuda">{texto}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="ajuda">{icone("info")}<span>{texto}</span></div>', unsafe_allow_html=True)
 
 def aba_registrar():
     ajuda("Depois da reunião, escolha o tema que foi apresentado e confirme. "
           "O app avisa se o tema está bloqueado ou foi feito recentemente.")
-    sel_h = st.selectbox("1️⃣ Qual tema foi apresentado?", options=db['lista_temas'], index=None,
-                         placeholder="Digite o número ou parte do título...")
+    sel_h = st.selectbox("Qual tema foi apresentado?", options=db['lista_temas'], index=None,
+                         placeholder="Digite o número ou parte do título…")
     if sel_h:
         num_tema = sel_h.split(" - ")[0]
         if tema_bloqueado(num_tema):
-            st.error("⚠️ Este tema está BLOQUEADO.")
+            st.error("Este tema está **bloqueado**.", icon=":material/block:")
         registros = registros_do_tema(num_tema)
         if registros:
             u = max(registros)
-            st.warning(f"ℹ️ Já apresentado em {formatar_data_br(u)} "
-                       f"(há {(date.today() - u).days} dias) · {len(registros)}x no total.")
+            st.warning(f"Já apresentado em **{formatar_data_br(u)}** "
+                       f"(há {(date.today() - u).days} dias) · {len(registros)}x no total.",
+                       icon=":material/history:")
         else:
-            st.success("✅ Nenhum registro anterior para este tema.")
+            st.success("Nenhum registro anterior para este tema.", icon=":material/check_circle:")
 
-    dt = st.date_input("2️⃣ Data da reunião", value=ultima_reuniao(), format="DD/MM/YYYY")
-    if st.button("✅ Confirmar registro", type="primary", use_container_width=True, disabled=not sel_h):
+    dt = st.date_input("Data da reunião", value=ultima_reuniao(), format="DD/MM/YYYY")
+    if st.button("Confirmar registro", type="primary", icon=":material/check:",
+                 use_container_width=True, disabled=not sel_h):
         num_tema = sel_h.split(" - ")[0]
         if dt in registros_do_tema(num_tema):
             st.warning("Este tema já está registrado nessa data.")
         elif acao_planilha("historico", "add", [dt.isoformat(), num_tema], msg="Registro salvo!"):
             st.rerun()
 
-    st.divider()
     historico = db.get('historico', [])
-    st.markdown("**📜 Últimos registros**")
+    titulo_secao("history", "Últimos registros", f"{len(historico)} no total")
     todos = st.toggle("Mostrar todo o histórico", value=False)
     lista = list(reversed(historico))
     if not todos: lista = lista[:15]
@@ -340,12 +413,12 @@ def aba_registrar():
         idx = len(historico) - i + 1
         val = list(h.values())
         if len(val) < 2: continue
-        c_t, c_b = st.columns([7, 1])
-        c_t.markdown(f'<div class="linha-item">📅 {formatar_data_br(val[0])} — '
-                     f'<b>{html.escape(str(val[1]))}</b> · '
-                     f'{html.escape(str(db["mapa_temas"].get(str(val[1]), "???")))}</div>',
+        c_t, c_b = st.container(key=f"row_h{i}").columns([7, 1], vertical_alignment="center")
+        c_t.markdown(f'<div class="linha-item">{icone("event")}<span>{formatar_data_br(val[0])}</span>'
+                     f'<span class="sub">·</span><b>{html.escape(str(val[1]))}</b>'
+                     f'<span>{html.escape(str(db["mapa_temas"].get(str(val[1]), "???")))}</span></div>',
                      unsafe_allow_html=True)
-        with c_b.popover("🗑️", help="Excluir registro", use_container_width=True):
+        with c_b.popover("", icon=":material/delete:", help="Excluir registro", use_container_width=True):
             st.write("Excluir este registro?")
             if st.button("Sim, excluir", key=f"del_h{i}", use_container_width=True):
                 if acao_planilha("historico", "del", linha=idx, msg="Registro excluído"): st.rerun()
@@ -353,15 +426,18 @@ def aba_registrar():
         st.caption(f"Mostrando 15 de {len(historico)}.")
 
 def aba_oradores():
-    ajuda("Cadastre novos oradores ou toque em ✏️ para editar nome, cargo e temas.")
+    ajuda("Cadastre novos oradores ou use o lápis para editar nome, cargo e temas.")
     if 'edit_idx' not in st.session_state: st.session_state['edit_idx'] = None
     ex = st.session_state['edit_idx']
     if ex is not None and ex >= len(db['oradores']):
         ex = st.session_state['edit_idx'] = None
 
-    titulo = f"✏️ Editando: {db['oradores'][ex].get('nome')}" if ex is not None else "➕ Adicionar novo orador"
-    with st.expander(titulo, expanded=ex is not None):
-        with st.form("f_or", clear_on_submit=ex is None):
+    if ex is not None:
+        titulo, icon = f"Editando: {db['oradores'][ex].get('nome')}", ":material/edit:"
+    else:
+        titulo, icon = "Adicionar novo orador", ":material/person_add:"
+    with st.expander(titulo, expanded=ex is not None, icon=icon):
+        with st.form("f_or", clear_on_submit=ex is None, border=False):
             n = st.text_input("Nome", value=str(db['oradores'][ex]['nome']) if ex is not None else "",
                               key=f"n_{ex}")
             cargos = ["Ancião", "Servo Ministerial"]
@@ -372,8 +448,9 @@ def aba_oradores():
                      if num in db['mapa_temas']] if ex is not None else []
             sel_t = st.multiselect("Temas", options=db['lista_temas'], default=def_t, key=f"t_{ex}",
                                    placeholder="Escolha um ou mais temas")
-            salvar = st.form_submit_button("💾 Salvar", use_container_width=True)
-        if ex is not None and st.button("✖️ Cancelar edição", use_container_width=True):
+            salvar = st.form_submit_button("Salvar", type="primary", icon=":material/save:",
+                                           use_container_width=True)
+        if ex is not None and st.button("Cancelar edição", icon=":material/close:", use_container_width=True):
             st.session_state['edit_idx'] = None; st.rerun()
         if salvar:
             ids_finais = ", ".join([x.split(" - ")[0] for x in sel_t])
@@ -384,18 +461,19 @@ def aba_oradores():
                                msg="Orador salvo!"):
                 st.session_state['edit_idx'] = None; st.rerun()
 
-    filtro = st.text_input("filtro_or", placeholder="🔎 Procurar orador...",
-                           label_visibility="collapsed").strip().lower()
+    filtro = st.text_input("Procurar", placeholder="Procurar orador…", label_visibility="collapsed",
+                           icon=":material/search:").strip().lower()
     for i, o in enumerate(db.get('oradores', [])):
         nome = str(o.get('nome', ''))
         if filtro and filtro not in nome.lower(): continue
-        col_t, col_e, col_d = st.columns([6, 1, 1])
-        col_t.markdown(f'<div class="linha-item">👤 {html.escape(nome)} '
-                       f'<span style="color:#6B7383">· {len(temas_do_orador(o))} tema(s)</span></div>',
+        col_t, col_e, col_d = st.container(key=f"row_o{i}").columns([6, 1, 1], vertical_alignment="center")
+        col_t.markdown(f'<div class="linha-item"><div class="avatar">{html.escape(iniciais(nome))}</div>'
+                       f'<span>{html.escape(nome.title())}</span>'
+                       f'<span class="sub">· {len(temas_do_orador(o))} tema(s)</span></div>',
                        unsafe_allow_html=True)
-        if col_e.button("✏️", key=f"e{i}", help="Editar", use_container_width=True):
+        if col_e.button("", icon=":material/edit:", key=f"e{i}", help="Editar", use_container_width=True):
             st.session_state['edit_idx'] = i; st.rerun()
-        with col_d.popover("🗑️", help="Excluir", use_container_width=True):
+        with col_d.popover("", icon=":material/delete:", help="Excluir", use_container_width=True):
             st.write(f"Excluir **{nome}**?")
             if st.button("Sim, excluir", key=f"del_o{i}", use_container_width=True):
                 if acao_planilha("oradores", "del", linha=i + 2, msg="Orador excluído"):
@@ -404,10 +482,11 @@ def aba_oradores():
 def aba_bloqueios():
     ajuda("Temas bloqueados aparecem com aviso na hora de registrar. "
           "Use para temas que não devem ser apresentados por enquanto.")
-    with st.form("f_b", clear_on_submit=True):
+    with st.form("f_b", clear_on_submit=True, border=False):
         sel_b = st.selectbox("Tema para bloquear", options=db['lista_temas'], index=None,
-                             placeholder="Digite o número ou parte do título...")
-        if st.form_submit_button("🚫 Bloquear tema", use_container_width=True):
+                             placeholder="Digite o número ou parte do título…")
+        if st.form_submit_button("Bloquear tema", type="primary", icon=":material/block:",
+                                 use_container_width=True):
             if not sel_b:
                 st.warning("Escolha um tema.")
             elif tema_bloqueado(sel_b.split(" - ")[0]):
@@ -417,15 +496,17 @@ def aba_bloqueios():
                 st.rerun()
 
     bloqueios = db.get('bloqueios', [])
-    st.markdown(f"**{len(bloqueios)} tema(s) bloqueado(s)**")
+    titulo_secao("block", "Temas bloqueados", f"{len(bloqueios)} no total")
+    if not bloqueios:
+        st.caption("Nenhum tema bloqueado.")
     for i, b in enumerate(bloqueios):
         num = str(b.get('tema'))
-        c_t, c_b = st.columns([7, 1])
-        c_t.markdown(f'<div class="linha-item">🚫 <b>{html.escape(num)}</b> · '
-                     f'{html.escape(str(db["mapa_temas"].get(num, "???")))} '
-                     f'<span style="color:#6B7383">(desde {formatar_data_br(b.get("data"))})</span></div>',
+        c_t, c_b = st.container(key=f"row_b{i}").columns([7, 1], vertical_alignment="center")
+        c_t.markdown(f'<div class="linha-item">{icone("lock")}<b>{html.escape(num)}</b>'
+                     f'<span>{html.escape(str(db["mapa_temas"].get(num, "???")))}</span>'
+                     f'<span class="sub">desde {formatar_data_br(b.get("data"))}</span></div>',
                      unsafe_allow_html=True)
-        with c_b.popover("🔓", help="Desbloquear", use_container_width=True):
+        with c_b.popover("", icon=":material/lock_open:", help="Desbloquear", use_container_width=True):
             st.write(f"Desbloquear tema **{num}**?")
             if st.button("Sim, desbloquear", key=f"del_b{i}", use_container_width=True):
                 if acao_planilha("bloqueios", "del", linha=i + 2, msg="Tema desbloqueado"): st.rerun()
@@ -439,36 +520,42 @@ def aba_reuniao():
     except ValueError:
         hora_padrao = datetime.strptime("18:30", "%H:%M").time()
 
-    with st.form("f_horario"):
+    with st.form("f_horario", border=False):
         c1, c2 = st.columns(2)
         dia = c1.selectbox("Dia da semana", DIAS_SEMANA,
                            index=DIAS_SEMANA.index(dia_atual) if dia_atual in DIAS_SEMANA else 6)
         hora = c2.time_input("Horário", value=hora_padrao, step=300)
-        if st.form_submit_button("💾 Salvar dia e horário", use_container_width=True):
+        if st.form_submit_button("Salvar dia e horário", type="primary", icon=":material/save:",
+                                 use_container_width=True):
             novo = f"{dia} às {hora.strftime('%H:%M')}"
             if novo == atual:
                 st.info("Nada mudou.")
             elif salvar_horario(novo):
                 st.rerun()
-    st.caption(f"Hoje aparece assim na página: 🕒 Reunião: **{atual}**")
+    st.caption(f"Hoje aparece assim na página: **{atual}**")
 
 def area_admin():
-    c_tit, c_at, c_sair = st.columns([4, 1.2, 1])
-    c_tit.markdown("## 🔒 Painel do Administrador")
-    if c_at.button("🔄 Atualizar", use_container_width=True, help="Buscar dados novos da planilha"):
-        recarregar(); st.toast("Dados atualizados", icon="🔄"); st.rerun()
-    if c_sair.button("🚪 Sair", use_container_width=True):
+    c_tit, c_at, c_sair = st.container(key="row_top").columns([4, 1.3, 1], vertical_alignment="center")
+    c_tit.markdown(f'<div class="admin-titulo">{icone("admin_panel_settings")}Painel do administrador</div>',
+                   unsafe_allow_html=True)
+    if c_at.button("Atualizar", icon=":material/refresh:", use_container_width=True,
+                   help="Buscar dados novos da planilha"):
+        recarregar(); st.toast("Dados atualizados", icon=":material/refresh:"); st.rerun()
+    if c_sair.button("Sair", icon=":material/logout:", use_container_width=True):
         st.session_state['logado'] = False; st.rerun()
 
-    r1, r2, r3 = st.columns(3)
-    for col, n, l in [(r1, len(db.get('oradores', [])), "Oradores"),
-                      (r2, len(db.get('bloqueios', [])), "Temas bloqueados"),
-                      (r3, html.escape(horario_atual()), "Reunião")]:
-        col.markdown(f'<div class="resumo"><div class="n">{n}</div><div class="l">{l}</div></div>',
+    st.write("")
+    cards = [("groups", "#4F8CFF", "rgba(79,140,255,.14)", len(db.get('oradores', [])), "Oradores"),
+             ("block", "#F59E0B", "rgba(245,158,11,.14)", len(db.get('bloqueios', [])), "Temas bloqueados"),
+             ("schedule", "#10B981", "rgba(16,185,129,.14)", html.escape(horario_atual()), "Reunião")]
+    for col, (ic, cor, fundo, n, l) in zip(st.container(key="row_resumo").columns(3), cards):
+        col.markdown(f'<div class="resumo"><div class="ico" style="color:{cor};background:{fundo}">'
+                     f'{icone(ic)}</div><div><div class="n">{n}</div><div class="l">{l}</div></div></div>',
                      unsafe_allow_html=True)
     st.write("")
 
-    t1, t2, t3, t4 = st.tabs(["📅 Registrar discurso", "👥 Oradores", "🚫 Bloqueios", "🕒 Dia e horário"])
+    t1, t2, t3, t4 = st.tabs([":material/edit_calendar: Registrar discurso", ":material/groups: Oradores",
+                              ":material/block: Bloqueios", ":material/schedule: Dia e horário"])
     with t1: aba_registrar()
     with t2: aba_oradores()
     with t3: aba_bloqueios()
@@ -483,11 +570,12 @@ if st.session_state['logado']:
 else:
     mural()
     st.write("")
-    with st.expander("🔒 Acesso do administrador"):
-        with st.form("login"):
+    with st.expander("Acesso do administrador", icon=":material/lock:"):
+        with st.form("login", border=False):
             senha = st.text_input("Senha", type="password")
-            if st.form_submit_button("Entrar", use_container_width=True):
+            if st.form_submit_button("Entrar", type="primary", icon=":material/login:",
+                                     use_container_width=True):
                 if senha == SENHA_ADMIN:
                     st.session_state['logado'] = True; st.rerun()
                 else:
-                    st.error("Senha incorreta")
+                    st.error("Senha incorreta", icon=":material/error:")

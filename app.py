@@ -146,8 +146,8 @@ st.markdown("""
         --txt:#E6EAF2; --mut:#8B95A7; --acc:#4F8CFF; --acc2:#7AA8FF;
         --verde:#10B981; --vermelho:#EF4444; --ambar:#F59E0B;
     }
-    .block-container { padding-top: 2.4rem; padding-bottom: 3rem; max-width: 960px; }
-    header[data-testid="stHeader"] { background: transparent; }
+    .block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 960px; }
+    header[data-testid="stHeader"], [data-testid="stToolbar"] { display: none !important; }
     .ms {
         font-family: 'Material Symbols Rounded'; font-weight: 400; font-style: normal;
         font-size: 1.15em; line-height: 1; vertical-align: -0.2em; letter-spacing: normal;
@@ -155,15 +155,18 @@ st.markdown("""
     }
 
     /* Rótulos dos campos mais legíveis */
-    [data-testid="stWidgetLabel"] p { color: #C3CAD6 !important; font-weight: 600 !important; font-size: .9rem !important; }
+    [data-testid="stWidgetLabel"] p { color: #A9B3C2 !important; font-weight: 500 !important; font-size: .88rem !important; }
     input, textarea, [data-baseweb="select"] > div { font-size: .95rem !important; }
 
     /* Botões */
     .stButton button, .stFormSubmitButton button, [data-testid="stPopover"] button {
-        border-radius: 10px !important; font-weight: 600 !important; min-height: 42px;
+        border-radius: 10px !important; font-weight: 500 !important; min-height: 42px;
         transition: filter .15s, border-color .15s, background-color .15s;
     }
     .stButton button[kind="primary"]:hover, .stFormSubmitButton button[kind="primaryFormSubmit"]:hover { filter: brightness(1.1); }
+    .stButton button[kind="secondary"], [data-testid="stPopover"] button { color: #B8C1CF !important; }
+    .stButton button[kind="secondary"] [data-testid="stIconMaterial"],
+    [data-testid="stPopover"] button [data-testid="stIconMaterial"] { color: var(--acc2) !important; }
     [class*="st-key-del_"] button { background: var(--vermelho) !important; border-color: var(--vermelho) !important; color:#fff !important; }
 
     /* Cartão do salão */
@@ -172,7 +175,7 @@ st.markdown("""
         border: 1px solid var(--bd2); border-radius: 16px; padding: 20px 22px 16px; margin-bottom: 12px;
     }
     .hero-kicker { color: var(--acc2); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    .hero-title { font-size: 1.45rem; font-weight: 800; color: #fff; margin: 2px 0 14px; letter-spacing: -.01em; }
+    .hero-title { font-size: 1.4rem; font-weight: 700; color: #EEF1F6; margin: 2px 0 14px; letter-spacing: -.01em; }
     .hero-info { display:flex; flex-wrap:wrap; gap: 10px 22px; }
     .hero-item { display:flex; align-items:flex-start; gap:10px; color:#C9D1DE; font-size:.92rem; line-height:1.35; }
     .hero-item .ms { color: var(--acc2); font-size: 1.3em; }
@@ -180,8 +183,8 @@ st.markdown("""
 
     /* Título de seção */
     .secao { display:flex; align-items:center; gap:10px; margin: 26px 0 10px; }
-    .secao h3 { margin:0 !important; padding:0 !important; font-size:1.25rem !important; font-weight:800 !important; }
-    .secao .ms { color: var(--acc2); font-size: 1.5rem; }
+    .secao h3 { margin:0 !important; padding:0 !important; font-size:1.05rem !important; font-weight:700 !important; color:#DDE3EC !important; }
+    .secao .ms { color: var(--acc2); font-size: 1.3rem; }
     .contador { margin-left:auto; color: var(--mut); font-size:.82rem; }
 
     /* Cartão do orador */
@@ -196,7 +199,7 @@ st.markdown("""
         display:flex; align-items:center; justify-content:center;
         background: rgba(79,140,255,.14); color: var(--acc2); font-weight:800; font-size:.85rem;
     }
-    .nome { color:#fff; font-weight:700; font-size:.98rem; }
+    .nome { color:#E2E7EF; font-weight:600; font-size:.97rem; }
     .cargo-tag {
         margin-left:auto; font-size:.7rem; font-weight:600; color: var(--mut);
         border:1px solid var(--bd2); padding:3px 10px; border-radius:999px; white-space:nowrap;
@@ -223,18 +226,19 @@ st.markdown("""
         border-radius:10px; padding:10px 12px; margin: 4px 0 16px;
     }
     .ajuda .ms { color: var(--acc2); }
+    .resumo-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; }
     .resumo {
         background: var(--surf); border:1px solid var(--bd); border-radius:14px;
-        padding: 14px 16px; display:flex; align-items:center; gap:12px;
+        padding: 12px 14px; display:flex; align-items:center; gap:12px; min-width:0;
     }
     .resumo .ico {
         width:38px; height:38px; border-radius:10px; flex:0 0 38px;
         display:flex; align-items:center; justify-content:center; font-size:1.3rem;
     }
-    .resumo .n { font-size:1.1rem; font-weight:800; color:#fff; line-height:1.2; }
+    .resumo .n { font-size:1.05rem; font-weight:700; line-height:1.2; }
     .resumo .l { font-size:.75rem; color: var(--mut); }
-    .admin-titulo { display:flex; align-items:center; gap:10px; font-size:1.5rem; font-weight:800; color:#fff; }
-    .admin-titulo .ms { color: var(--acc2); font-size:1.6rem; }
+    .admin-titulo { display:flex; align-items:center; gap:10px; font-size:1.3rem; font-weight:700; color:#E2E7EF; }
+    .admin-titulo .ms { color: var(--acc2); font-size:1.45rem; }
 
     /* No celular: linhas com botões continuam em uma linha só */
     @media (max-width: 640px) {
@@ -244,11 +248,11 @@ st.markdown("""
         .st-key-row_top [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
         .st-key-row_top [data-testid="stColumn"] { flex: 1 1 0 !important; }
         .st-key-row_top [data-testid="stColumn"]:first-child { flex: 1 1 100% !important; }
-        .st-key-row_resumo [data-testid="stColumn"] { flex: 1 1 0 !important; }
-        .resumo { padding: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .resumo-grid { gap: 8px; }
+        .resumo { padding: 10px; flex-direction: column; align-items: flex-start; gap: 4px; }
         .resumo .ico { display: none; }
-        .resumo .n { font-size: .95rem; }
-        .admin-titulo { font-size: 1.25rem; margin-bottom: 8px; }
+        .resumo .n { font-size: .9rem; }
+        .admin-titulo { font-size: 1.15rem; margin-bottom: 8px; }
     }
 
     /* Abas em formato de pílula */
@@ -544,15 +548,13 @@ def area_admin():
     if c_sair.button("Sair", icon=":material/logout:", use_container_width=True):
         st.session_state['logado'] = False; st.rerun()
 
-    st.write("")
     cards = [("groups", "#4F8CFF", "rgba(79,140,255,.14)", len(db.get('oradores', [])), "Oradores"),
              ("block", "#F59E0B", "rgba(245,158,11,.14)", len(db.get('bloqueios', [])), "Temas bloqueados"),
              ("schedule", "#10B981", "rgba(16,185,129,.14)", html.escape(horario_atual()), "Reunião")]
-    for col, (ic, cor, fundo, n, l) in zip(st.container(key="row_resumo").columns(3), cards):
-        col.markdown(f'<div class="resumo"><div class="ico" style="color:{cor};background:{fundo}">'
-                     f'{icone(ic)}</div><div><div class="n">{n}</div><div class="l">{l}</div></div></div>',
-                     unsafe_allow_html=True)
-    st.write("")
+    st.markdown('<div class="resumo-grid">' + "".join(
+        f'<div class="resumo"><div class="ico" style="color:{cor};background:{fundo}">{icone(ic)}</div>'
+        f'<div><div class="n" style="color:{cor}">{n}</div><div class="l">{l}</div></div></div>'
+        for ic, cor, fundo, n, l in cards) + '</div>', unsafe_allow_html=True)
 
     t1, t2, t3, t4 = st.tabs([":material/edit_calendar: Registrar discurso", ":material/groups: Oradores",
                               ":material/block: Bloqueios", ":material/schedule: Dia e horário"])

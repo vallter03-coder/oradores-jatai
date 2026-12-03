@@ -255,16 +255,30 @@ st.markdown("""
         .admin-titulo { font-size: 1.15rem; margin-bottom: 8px; }
     }
 
-    /* Abas em formato de pílula */
-    .stTabs [data-baseweb="tab-list"] { gap: 6px; flex-wrap: wrap; border-bottom: none; }
-    .stTabs [data-baseweb="tab"] {
-        background: var(--surf); border:1px solid var(--bd); border-radius: 10px;
-        padding: 8px 14px; height:auto; color: var(--mut);
+    /* Menu do painel: um bloco só, aba ativa em azul */
+    .stTabs [data-baseweb="tab-list"] {
+        display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 6px;
+        background: var(--surf); border: 1px solid var(--bd); border-radius: 14px;
+        padding: 6px; border-bottom: 1px solid var(--bd);
     }
-    .stTabs [data-baseweb="tab"]:hover { color: var(--txt); border-color: var(--bd2); }
-    .stTabs [aria-selected="true"] { background: rgba(79,140,255,.14); border-color: var(--acc); color: #fff !important; }
+    .stTabs [data-baseweb="tab"] {
+        justify-content: center; background: transparent; border: none; border-radius: 10px;
+        padding: 10px 8px; height: auto; margin: 0; color: var(--mut); font-weight: 500;
+        transition: background-color .15s, color .15s, box-shadow .15s;
+    }
+    .stTabs [data-baseweb="tab"] p { color: inherit !important; font-weight: inherit !important; font-size: .9rem; }
+    .stTabs [data-baseweb="tab"] [data-testid="stIconMaterial"] { color: var(--acc2); }
+    .stTabs [data-baseweb="tab"]:hover { background: var(--surf2); color: var(--txt); }
+    .stTabs [aria-selected="true"], .stTabs [aria-selected="true"]:hover {
+        background: linear-gradient(135deg, #4F8CFF, #3A6FE3); color: #fff !important; font-weight: 600;
+        box-shadow: 0 4px 14px rgba(79,140,255,.30);
+    }
+    .stTabs [aria-selected="true"] [data-testid="stIconMaterial"] { color: #fff; }
     .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none; }
-    .stTabs [data-baseweb="tab-panel"] { padding-top: 14px; }
+    .stTabs [data-baseweb="tab-panel"] { padding-top: 16px; }
+    @media (max-width: 640px) {
+        .stTabs [data-baseweb="tab-list"] { grid-template-columns: repeat(2, 1fr); }
+    }
 </style>
 """, unsafe_allow_html=True)
 

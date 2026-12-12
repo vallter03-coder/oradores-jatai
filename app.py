@@ -22,11 +22,19 @@ SENHA_ADMIN = str(st.secrets.get("senha_admin", "1234"))
 st.set_page_config(page_title="Oradores Parque Jataí", page_icon="🏛️",
                    layout="wide", initial_sidebar_state="collapsed")
 
-def formatar_data_br(data_iso):
-    try:
-        return datetime.strptime(str(data_iso).split('T')[0], "%Y-%m-%d").strftime("%d/%m/%Y")
-    except Exception:
-        return str(data_iso)
+def ler_data(valor):
+    """Aceita '2026-12-06' ou '06/12/2026' e devolve date (ou None)."""
+    txt = str(valor).split('T')[0].strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(txt, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+def formatar_data_br(valor):
+    d = ler_data(valor)
+    return d.strftime("%d/%m/%Y") if d else str(valor)
 
 @st.cache_resource
 def get_gc_client():
@@ -100,6 +108,25 @@ def salvar_horario(texto):
         st.error(f"Erro: {e}")
         return False
 
+def orador_oculto(orador):
+    return str(orador.get('oculto', '')).strip().lower() in ("sim", "s", "x", "1", "true")
+
+def definir_oculto(i, ocultar):
+    """Marca/desmarca a coluna 'oculto' (D) do orador na linha i+2. Cria o cabeçalho se faltar."""
+    try:
+        with st.spinner("Salvando..."):
+            ws = get_gc_client().open_by_url(LINK_PLANILHA).worksheet("oradores")
+            if str(ws.acell("D1").value or "").strip().lower() != "oculto":
+                ws.update_acell("D1", "oculto")
+            ws.update_acell(f"D{i + 2}", "sim" if ocultar else "")
+            recarregar()
+        st.toast("Orador ocultado da lista" if ocultar else "Orador visível de novo",
+                 icon=":material/visibility_off:" if ocultar else ":material/visibility:")
+        return True
+    except Exception as e:
+        st.error(f"Erro: {e}")
+        return False
+
 def temas_do_orador(orador):
     """Devolve [(numero, titulo), ...] em ordem numérica."""
     ids_raw = str(orador.get('temas_ids', '')).replace('.', ',').split(',')
@@ -121,12 +148,9 @@ def ultima_reuniao():
 def registros_do_tema(num):
     out = []
     for h in db.get('historico', []):
-        v = list(h.values())
-        if len(v) >= 2 and str(v[1]) == str(num):
-            try:
-                out.append(datetime.strptime(str(v[0]).split('T')[0], "%Y-%m-%d").date())
-            except ValueError:
-                pass
+        d = ler_data(h.get('data', ''))
+        if d and str(h.get('tema_numero', '')).strip() == str(num):
+            out.append(d)
     return out
 
 def tema_bloqueado(num):
@@ -220,6 +244,14 @@ st.markdown("""
     .linha-item { padding:9px 0; font-size:.93rem; color:#D5DBE5; display:flex; align-items:center; gap:8px; }
     .linha-item .ms { color: var(--mut); }
     .linha-item .sub { color:#6B7383; }
+    .li-txt { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+    .li-nome { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .li-txt .sub { font-size:.8rem; }
+    .linha-item.oculto .li-nome, .linha-item.oculto .avatar { opacity: .45; }
+    .tag-oculto {
+        font-size:.68rem; font-weight:600; color:#FCD34D; background: rgba(245,158,11,.14);
+        border:1px solid rgba(245,158,11,.4); padding:2px 8px; border-radius:999px; white-space:nowrap;
+    }
     .ajuda {
         display:flex; gap:10px; align-items:flex-start; color: var(--mut); font-size:.88rem;
         background: rgba(79,140,255,.06); border:1px solid rgba(79,140,255,.18);
@@ -243,7 +275,8 @@ st.markdown("""
     /* No celular: linhas com botões continuam em uma linha só */
     @media (max-width: 640px) {
         [class*="st-key-row_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 8px !important; }
-        [class*="st-key-row_"] [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 0 0 48px !important; }
+        [class*="st-key-row_"] [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 0 0 44px !important; }
+        [class*="st-key-row_"] [data-testid="stHorizontalBlock"] { gap: 6px !important; }
         [class*="st-key-row_"] [data-testid="stColumn"]:first-child { flex: 1 1 auto !important; }
         .st-key-row_top [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
         .st-key-row_top [data-testid="stColumn"] { flex: 1 1 0 !important; }
@@ -359,7 +392,8 @@ def mural():
     botoes_endereco(texto_copia, LINK_MAPS)
 
     oradores = [o for o in db.get('oradores', [])
-                if str(o.get('nome', '')).strip() and str(o.get('nome')).upper() != "NONE"]
+                if str(o.get('nome', '')).strip() and str(o.get('nome')).upper() != "NONE"
+                and not orador_oculto(o)]
 
     busca_key = "busca"
     busca = str(st.session_state.get(busca_key, "")).strip().lower()
@@ -426,7 +460,9 @@ def aba_registrar():
         num_tema = sel_h.split(" - ")[0]
         if dt in registros_do_tema(num_tema):
             st.warning("Este tema já está registrado nessa data.")
-        elif acao_planilha("historico", "add", [dt.isoformat(), num_tema], msg="Registro salvo!"):
+        elif acao_planilha("historico", "add",  # colunas: tema_numero | tema_titulo | data
+                           [num_tema, str(db['mapa_temas'].get(num_tema, '')), dt.isoformat()],
+                           msg="Registro salvo!"):
             st.rerun()
 
     historico = db.get('historico', [])
@@ -438,12 +474,12 @@ def aba_registrar():
         st.caption("Nenhum registro ainda.")
     for i, h in enumerate(lista):
         idx = len(historico) - i + 1
-        val = list(h.values())
-        if len(val) < 2: continue
+        num = str(h.get('tema_numero', '')).strip()
+        titulo = db["mapa_temas"].get(num) or h.get('tema_titulo') or "???"
         c_t, c_b = st.container(key=f"row_h{i}").columns([7, 1], vertical_alignment="center")
-        c_t.markdown(f'<div class="linha-item">{icone("event")}<span>{formatar_data_br(val[0])}</span>'
-                     f'<span class="sub">·</span><b>{html.escape(str(val[1]))}</b>'
-                     f'<span>{html.escape(str(db["mapa_temas"].get(str(val[1]), "???")))}</span></div>',
+        c_t.markdown(f'<div class="linha-item">{icone("event")}<span>{formatar_data_br(h.get("data", ""))}</span>'
+                     f'<span class="sub">·</span><b>{html.escape(num)}</b>'
+                     f'<span>{html.escape(str(titulo))}</span></div>',
                      unsafe_allow_html=True)
         with c_b.popover("", icon=":material/delete:", help="Excluir registro", use_container_width=True):
             st.write("Excluir este registro?")
@@ -453,7 +489,8 @@ def aba_registrar():
         st.caption(f"Mostrando 15 de {len(historico)}.")
 
 def aba_oradores():
-    ajuda("Cadastre novos oradores ou use o lápis para editar nome, cargo e temas.")
+    ajuda("Cadastre novos oradores, use o lápis para editar, ou o olho para "
+          "<b>ocultar</b> da página quem pediu uma pausa (nada é apagado; toque de novo para mostrar).")
     if 'edit_idx' not in st.session_state: st.session_state['edit_idx'] = None
     ex = st.session_state['edit_idx']
     if ex is not None and ex >= len(db['oradores']):
@@ -493,11 +530,19 @@ def aba_oradores():
     for i, o in enumerate(db.get('oradores', [])):
         nome = str(o.get('nome', ''))
         if filtro and filtro not in nome.lower(): continue
-        col_t, col_e, col_d = st.container(key=f"row_o{i}").columns([6, 1, 1], vertical_alignment="center")
-        col_t.markdown(f'<div class="linha-item"><div class="avatar">{html.escape(iniciais(nome))}</div>'
-                       f'<span>{html.escape(nome.title())}</span>'
-                       f'<span class="sub">· {len(temas_do_orador(o))} tema(s)</span></div>',
+        oculto = orador_oculto(o)
+        col_t, col_v, col_e, col_d = st.container(key=f"row_o{i}").columns([6, 1, 1, 1],
+                                                                            vertical_alignment="center")
+        tag = ' <span class="tag-oculto">Oculto</span>' if oculto else ''
+        col_t.markdown(f'<div class="linha-item{" oculto" if oculto else ""}">'
+                       f'<div class="avatar">{html.escape(iniciais(nome))}</div>'
+                       f'<div class="li-txt"><span class="li-nome">{html.escape(nome.title())}</span>'
+                       f'<span class="sub">{len(temas_do_orador(o))} tema(s){tag}</span></div></div>',
                        unsafe_allow_html=True)
+        if col_v.button("", icon=":material/visibility_off:" if oculto else ":material/visibility:",
+                        key=f"v{i}", use_container_width=True,
+                        help="Mostrar de novo na página" if oculto else "Ocultar da página (pausa)"):
+            if definir_oculto(i, not oculto): st.rerun()
         if col_e.button("", icon=":material/edit:", key=f"e{i}", help="Editar", use_container_width=True):
             st.session_state['edit_idx'] = i; st.rerun()
         with col_d.popover("", icon=":material/delete:", help="Excluir", use_container_width=True):
@@ -571,7 +616,9 @@ def area_admin():
     if c_sair.button("Sair", icon=":material/logout:", use_container_width=True):
         st.session_state['logado'] = False; st.rerun()
 
-    cards = [("groups", "#4F8CFF", "rgba(79,140,255,.14)", len(db.get('oradores', [])), "Oradores"),
+    n_ocultos = sum(orador_oculto(o) for o in db.get('oradores', []))
+    cards = [("groups", "#4F8CFF", "rgba(79,140,255,.14)", len(db.get('oradores', [])) - n_ocultos,
+              f"Oradores · {n_ocultos} oculto(s)" if n_ocultos else "Oradores"),
              ("block", "#F59E0B", "rgba(245,158,11,.14)", len(db.get('bloqueios', [])), "Temas bloqueados"),
              ("schedule", "#10B981", "rgba(16,185,129,.14)", html.escape(horario_atual()), "Reunião")]
     st.markdown('<div class="resumo-grid">' + "".join(
